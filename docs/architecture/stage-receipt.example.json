@@ -1,0 +1,23 @@
+{
+  "schema": "stage-receipt.v1",
+  "request": {
+    "run_id": "fixture-01",
+    "stage": "projection",
+    "job": "single_point",
+    "release_sha256": "a4d451ec23463726f72c43d64c710968f6b602cd653b4de8adee1b556240a829",
+    "runtime_sha256": "d92c6a81b2ff50096bcda80885427d1f59a25b5f483f7055523504925d16ab23",
+    "settings_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "inputs": {
+      "intrinsics": "96489d5cf2cce863896fd3286ddfa7291d30e366cd0cfaf6e2a3b70337fe8216",
+      "camera_point": "620055e12682b8f2e8c75577ff8f90beedd987990bb3299b383f04c1eddfb646"
+    }
+  },
+  "request_sha256": "bfc4584b45aa3111488f89967d7a73e8318d6464b1910cbaae4bfd413f4e12d3",
+  "outputs": {
+    "projection.json": {
+      "contract": "projection.v1",
+      "bytes": 21,
+      "sha256": "79e54a0737f0fee292168b8d7510f0213a5bdc12dc54e7b82d4fed9dd267c3c4"
+    }
+  }
+}

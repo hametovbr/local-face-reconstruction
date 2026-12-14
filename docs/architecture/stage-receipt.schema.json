@@ -1,0 +1,102 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Committed stage receipt v1",
+  "description": "A successful computation. The receipt certifies completion of the requested stage. Quality decisions remain in its outputs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "request",
+    "request_sha256",
+    "outputs"
+  ],
+  "properties": {
+    "schema": {
+      "const": "stage-receipt.v1"
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id",
+        "stage",
+        "job",
+        "release_sha256",
+        "runtime_sha256",
+        "settings_sha256",
+        "inputs"
+      ],
+      "properties": {
+        "run_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+        },
+        "stage": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,62}$"
+        },
+        "job": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,62}$"
+        },
+        "release_sha256": {
+          "$ref": "#/definitions/digest"
+        },
+        "runtime_sha256": {
+          "$ref": "#/definitions/digest"
+        },
+        "settings_sha256": {
+          "$ref": "#/definitions/digest"
+        },
+        "inputs": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9_]{0,62}$"
+          },
+          "additionalProperties": {
+            "$ref": "#/definitions/digest"
+          }
+        }
+      }
+    },
+    "request_sha256": {
+      "$ref": "#/definitions/digest"
+    },
+    "outputs": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_-]{0,63}\\.[a-z0-9]{1,12}$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "contract",
+          "bytes",
+          "sha256"
+        ],
+        "properties": {
+          "contract": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*\\.v[1-9][0-9]*$"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "sha256": {
+            "$ref": "#/definitions/digest"
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

@@ -1,0 +1,1 @@
+"""Standalone Blender entry points."""
