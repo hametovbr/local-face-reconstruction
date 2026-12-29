@@ -12,67 +12,13 @@ import numpy as np
 def torch_run(name, path):
     import torch
 
-    torch.set_num_threads(4)
-    torch.set_grad_enabled(False)
-    side = 512
-    if name == "real-dense-face-s":
-        from models.realdenseface import RealDenseFace
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from specialists import load_model
 
-        model = RealDenseFace(dino_pretrained=False, dpt_mode="b")
-        state = torch.load(path, map_location="cpu", weights_only=True, mmap=True)
-    elif name == "face-depth":
-        from depth_anything_v2.dpt import DepthAnythingV2
-
-        model = DepthAnythingV2(encoder="vitl", features=256, out_channels=[256, 512, 1024, 1024])
-        state = torch.load(path, map_location="cpu", weights_only=True, mmap=True)["ema_model"]
-        side = 518
-    else:
-        import typing
-        from collections import defaultdict
-        from types import SimpleNamespace as NS
-
-        from localpixel import Network
-
-        class Record:
-            pass
-
-        safe = [
-            (Record, "omegaconf." + k)
-            for k in [
-                "dictconfig.DictConfig",
-                "base.ContainerMetadata",
-                "listconfig.ListConfig",
-                "nodes.AnyNode",
-                "base.Metadata",
-            ]
-        ]
-        with torch.serialization.safe_globals([*safe, typing.Any, dict, list, int, defaultdict]):
-            data = torch.load(path, map_location="cpu", weights_only=True, mmap=True)["state_dict"]
-        state = {k[4:]: v for k, v in data.items() if k.startswith("net.")}
-        cfg = NS(
-            n_views=1,
-            model=NS(
-                feature_map_type="DINO",
-                encoder_backbone="vit_base_patch16_224.dino",
-                finetune_backbone=False,
-                use_pos_enc=False,
-                embedding_dim=768,
-                num_heads=8,
-                num_layers=6,
-                vol_embedding_out_dim=40,
-                prediction_type="normals",
-                conv_dec=True,
-                pred_conf=False,
-                use_plucker=False,
-                pred_disentangled=False,
-                use_uv_enc=False,
-            ),
-        )
-        model = Network(cfg)
-        del model.dir_norm_uv, model.uv_enc_mlp
-    model.load_state_dict(state, strict=True)
-    del state
-    model.eval()
+    torch.manual_seed(42)
+    torch.backends.mkldnn.enabled = name != "face-depth"
+    side = 518 if name == "face-depth" else 512
+    model = load_model(name, path)
     x = torch.linspace(-1, 1, 3 * side * side).reshape(1, 3, side, side)
     if name == "real-dense-face-s":
         model.build_inference_cache()

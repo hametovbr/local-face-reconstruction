@@ -36,7 +36,24 @@ def parser():
     qa = commands.add_parser("qa", help="Verify a frozen fixture and compare geometric dimensions")
     for option in ("candidate", "receipt", "reference", "out"):
         qa.add_argument("--" + option, type=Path, required=True)
-    for cmd in (init, tools, verify, fit, qa):
+    scan = commands.add_parser("scan", help="Inventory media and select grouped portrait views")
+    scan.add_argument("--input", type=Path, required=True)
+    scan.add_argument("--out", type=Path, required=True)
+    reconstruct = commands.add_parser("reconstruct", help="Reconstruct a reviewed scan locally")
+    for option in ("store", "scan", "out"):
+        reconstruct.add_argument("--" + option, type=Path, required=True)
+    refine = commands.add_parser(
+        "refine", help="Refine a reconstructed head with the full specialist set"
+    )
+    refine.add_argument("--input", type=Path, required=True)
+    refine.add_argument(
+        "--measurements", type=Path, help="Existing trusted measurements from matching crops"
+    )
+    refine.add_argument("--out", type=Path, required=True)
+    compare = commands.add_parser("compare", help="Render and compare three compatible head scenes")
+    for option in ("reference", "baseline", "candidate", "out"):
+        compare.add_argument("--" + option, type=Path, required=True)
+    for cmd in (init, tools, verify, fit, qa, scan, refine, compare):
         cmd.add_argument("--store", type=Path, required=True)
     return root
 

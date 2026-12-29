@@ -24,6 +24,22 @@ def dispatch(args, solver: SurfaceSolver | None):
             if args.command == "tools":
                 return result
             return setup(args.store, args.source, args.download, args.python)
+    if args.command == "refine":
+        from local_face_reconstruction.application.refine import refine
+
+        return refine(args.store, args.input, args.out, args.measurements)
+    if args.command == "compare":
+        from local_face_reconstruction.application.refine import compare
+
+        return compare(args.store, args.reference, args.baseline, args.candidate, args.out)
+    if args.command == "reconstruct":
+        from local_face_reconstruction.application.reconstruct import reconstruct
+
+        return reconstruct(args.store, args.scan, args.out)
+    if args.command == "scan":
+        from local_face_reconstruction.application.intake import scan
+
+        return scan(args.store, args.input, args.out)
     tools = read_tools(args.store)
     if args.command == "fit":
         from local_face_reconstruction.application.fit import fit
